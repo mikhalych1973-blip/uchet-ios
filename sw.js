@@ -1,4 +1,4 @@
-const CACHE_NAME = "uchet-ios-v1";
+const CACHE_NAME = "uchet-ios-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

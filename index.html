@@ -852,6 +852,134 @@ body {
   will-change: transform;
 }
 
+
+/* Жёсткая 4-строчная адаптация под высоту любого вертикального экрана без скролла */
+@media (orientation: portrait) {
+  html, body {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto auto !important;
+    gap: clamp(4px, 0.8dvh, 7px) !important;
+    padding-top: max(6px, env(safe-area-inset-top, 6px)) !important;
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 6px)) !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 1. Верхний блок */
+  .ios-sidebar-top {
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: clamp(4px, 0.7dvh, 6px) !important;
+    margin: 0 !important;
+  }
+  .ios-sidebar-top > div:first-child h2 {
+    font-size: clamp(17px, 2.5dvh, 21px) !important;
+    margin: 0 !important;
+  }
+  .ios-sidebar-top .norms-badge {
+    padding: clamp(4px, 0.7dvh, 7px) 8px !important;
+    margin: 0 !important;
+  }
+  .ios-sidebar-top .top-bar-3 {
+    margin: 0 !important;
+    gap: 6px !important;
+  }
+  .ios-sidebar-top .top-bar-3 button {
+    padding: clamp(6px, 1dvh, 9px) 4px !important;
+    min-height: 0 !important;
+  }
+
+  /* 2. Центральные карточки (растягиваются ровно на свободное место 1fr) */
+  .main-columns {
+    grid-row: 2 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    gap: 6px !important;
+    align-items: stretch !important;
+  }
+  .col-left, .col-right {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: clamp(5px, 0.9dvh, 8px) !important;
+    gap: clamp(3px, 0.6dvh, 6px) !important;
+  }
+  .left-panel-title, .waybill-title {
+    font-size: clamp(11px, 1.55dvh, 13px) !important;
+    margin: 0 0 2px 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .col-left .field-box,
+  .col-right .wb-item {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 2px 6px !important;
+    margin: 0 !important;
+  }
+  .col-left .field-box label,
+  .col-right .wb-item > span:first-child {
+    font-size: clamp(10px, 1.45dvh, 12px) !important;
+    margin-bottom: 1px !important;
+    line-height: 1.05 !important;
+  }
+  .col-left .field-box input {
+    font-size: clamp(16px, min(5.2vw, 2.7dvh), 23px) !important;
+    height: clamp(20px, 3.2dvh, 30px) !important;
+    min-height: 0 !important;
+    padding: 0 2px !important;
+    line-height: 1 !important;
+  }
+  .col-left > .field-box:nth-child(2) input,
+  #calc_c1 {
+    font-size: clamp(20px, min(6.6vw, 3.5dvh), 30px) !important;
+    height: clamp(24px, 3.9dvh, 36px) !important;
+    line-height: 1 !important;
+  }
+  .col-right .wb-item b {
+    font-size: clamp(15px, min(5vw, 2.6dvh), 22px) !important;
+    line-height: 1.05 !important;
+  }
+  #calc_b8, #calc_c4 {
+    font-size: clamp(17px, min(5.5vw, 2.9dvh), 25px) !important;
+    line-height: 1.05 !important;
+  }
+
+  /* 3. Строка статуса */
+  #status {
+    grid-row: 3 !important;
+    margin: 0 !important;
+    padding: 1px 0 !important;
+    font-size: clamp(11px, 1.5dvh, 13px) !important;
+  }
+
+  /* 4. Нижние кнопки Назад / Вперёд / Итоги месяца */
+  .ios-sidebar-bottom {
+    grid-row: 4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .ios-sidebar-bottom > div:last-child {
+    margin: 0 !important;
+    gap: 6px !important;
+  }
+  .ios-sidebar-bottom button {
+    padding: clamp(7px, 1.1dvh, 11px) 4px !important;
+    min-height: 0 !important;
+  }
+}
+
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-512.png">
