@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Учёт смены • iOS 1</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    html, body {
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    margin: 0; padding: 0; width: 100%; max-width: 100vw;
+    min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+    background-color: #0b0f19; background-image: radial-gradient(circle at top, #172544 0%, #0b0f19 65%);
+    color: #f8fafc;}
+    { margin: 0; padding: 0; width: 100%; max-width: 100vw; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; background-color: #0b0f19; background-image: radial-gradient(circle at top, #172544 0%, #0b0f19 65%); color: #f8fafc; }
+    body { padding: 10px 10px 38px; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; }
+    input, button { -webkit-appearance: none; appearance: none; min-width: 0 !important; max-width: 100% !important; }
+    .header { text-align: center; }
+    .header h2 { margin: 0; font-size: 19px; font-weight: 700; color: #7dd3fc; }
+    .main-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: stretch; flex-grow: 0; }
+    .col-left, .col-right { min-width: 0; display: flex; flex-direction: column; }
+    .col-left { background-color: #151e30; border: 1px solid #28354f; border-radius: 18px; padding: 6px; justify-content: space-between; gap: 4px; }
+    .btn-reset { width: 100%; padding: 11px 8px; border: none; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; }
+    .field-box { background-color: #0e1525; border: 1px solid #334155; border-radius: 10px; padding: 5px 8px; }
+    .field-box.highlight { border-color: #2563eb; background-color: #0b111e; }
+    .field-box label { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 1px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+    .field-box.highlight label { color: #38bdf8; }
+    .field-box input { width: 100%; background: transparent; border: none; color: #fff; font-size: 19px; font-weight: 700; padding: 0; outline: none; }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .mini-grid > div { min-width: 0; }
+    .col-right { background-color: #0d2822; border: 1.5px solid #10b981; border-radius: 18px; padding: 10px; justify-content: space-between; gap: 5px; }
+    .waybill-title { font-size: 11px; font-weight: 700; color: #6ee7b7; text-transform: uppercase; text-align: center; }
+    .wb-item { background-color: #081915; border: 1px solid #134e4a; padding: 5px 8px; border-radius: 11px; display: flex; flex-direction: column; justify-content: center; flex-grow: 1; }
+    .wb-item span { display: block; font-size: 10.5px; color: #a7f3d0; margin-bottom: 1px; }
+    .wb-item b { font-size: 16px; color: #fff; font-weight: 700; }
+    .wb-item small { font-size: 11px; color: #6ee7b7; }
+    .history-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-hist { padding: 10px 8px; border: 1px solid #334155; border-radius: 13px; background-color: #162136; color: #e2e8f0; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-hist:disabled { opacity: 0.35; cursor: default; }
+    .btn-hist:active:not(:disabled) { transform: scale(0.98); background-color: #1e2d4a; }
+    .btn-save { width: 100%; padding: 15px; border: none; border-radius: 18px; font-size: 16px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; box-shadow: 0 5px 16px rgba(16, 185, 129, 0.35); }
+    #status { text-align: center; font-size: 13px; font-weight: 600; color: #6ee7b7; min-height: 18px; }
+    .summary { width: 100%; grid-column: 1 / -1; background-color: #151e30; border-radius: 18px; padding: 10px; border: 1px solid #28354f; }
+    .section-title { font-size: 11px; font-weight: 700; color: #94a3b8; margin: 0 0 8px 2px; text-transform: uppercase; }
+    .sum-row-blocks { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 7px; }
+    .sum-row-blocks > div { min-width: 0; }
+    .sum-block { background-color: #0e1525; border: 1px solid #334155; border-radius: 12px; padding: 7px; }
+    .sum-block.fuel { border-color: #1d4ed8; }
+    .sum-block-title { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 5px; text-align: center; }
+    .sum-block.fuel .sum-block-title { color: #38bdf8; }
+    .sum-subgrid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .sum-subgrid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+    .sum-subgrid-2 > div, .sum-subgrid-3 > div { min-width: 0; }
+    .sum-cell { background-color: #151e30; border-radius: 8px; padding: 5px 4px; text-align: center; }
+    .sum-cell label { display: block; font-size: 9.5px; color: #94a3b8; margin-bottom: 2px; white-space: nowrap; overflow: hidden; }
+    .sum-cell.start label { color: #38bdf8; font-weight: 700; }
+    .sum-cell input { width: 100%; background: transparent; border: none; border-bottom: 1px dashed #475569; color: #f8fafc; font-size: 13.5px; font-weight: 700; text-align: center; padding: 2px 0; outline: none; }
+    .sync-box { background-color: #131b2e; border-radius: 18px; padding: 10px; border: 1px solid #334155; }
+    .sync-url { width: 100%; background: #0b111e; border: 1px solid #334155; border-radius: 10px; color: #38bdf8; font-size: 12px; padding: 8px; margin-bottom: 8px; outline: none; }
+    .sync-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-sync { padding: 12px 6px; border: none; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-pull { background: #0284c7; }
+    .btn-push { background: #7c3aed; }
+    .btn-month-reset { width: 100%; background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 9px; font-size: 12px; margin-top: 8px; border-radius: 10px; cursor: pointer; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 0 2px; }
+    .header h2 { font-size: 16px; text-align: left; }
+    .btn-settings { background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .norms-badge { background: #0f172a; border: 1px solid #38bdf8; border-radius: 12px; padding: 8px 12px; font-size: 12px; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .norms-badge b { color: #38bdf8; }
+    .settings-panel { display: none; background: #162136; border: 1.5px solid #38bdf8; border-radius: 16px; padding: 10px; }
+    .settings-panel.open { display: block; }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .car-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 2px; }
+    .car-tab { padding: 8px; border: 1px solid #334155; border-radius: 11px; background: #151e30; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .car-tab.active { background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%); border-color: #38bdf8; color: #ffffff; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35); }
+    .wb-item { background-color: #081915; border: 1px solid #134e4a; padding: 4px 8px; border-radius: 11px; display: flex; flex-direction: column; justify-content: center; flex-grow: 1; }
+    .wb-item span { display: block; font-size: 10.5px; color: #a7f3d0; margin-bottom: 0; }
+    .wb-item b { font-size: 24px; line-height: 1.15; color: #fff; font-weight: 700; }
+    .wb-item small { font-size: 12px; color: #6ee7b7; }
+    .field-box.warn-over, .wb-item.warn-over, .wb-item.warn-low { border: 1.5px solid #ef4444 !important; background-color: #2b1116 !important; }
+    .field-box.warn-over input, .field-box.warn-over label, .wb-item.warn-over b, .wb-item.warn-over span, .wb-item.warn-over small, .wb-item.warn-low b, .wb-item.warn-low span, .wb-item.warn-low small { color: #f87171 !important; }
+    .status-warn { color: #f87171 !important; font-weight: 700; }
+    .top-bar-3 { display: grid; grid-template-columns: 1.2fr 0.9fr 0.9fr; gap: 4px; margin: 0; }    
+    .field-box label, .wb-item span, .car-tab, .btn-reset, .btn-hist, .btn-settings, .norms-badge div {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    .field-box label { font-size: clamp(9.5px, 2.8vw, 11.5px) !important; }
+    .field-box input { font-size: clamp(16px, 5vw, 20px) !important; }
+    .wb-item span { font-size: clamp(9.5px, 2.8vw, 11px) !important; }
+    .wb-item b { font-size: clamp(18px, 5.8vw, 24px) !important; }
+    .norms-badge div { font-size: clamp(8.5px, 2.6vw, 10.5px) !important; }
+    .btn-reset, .car-tab, .btn-hist { font-size: clamp(10.5px, 3.1vw, 12.5px) !important; }
+    }
+  
+  /* === iOS SAFE AREA & 3-COL LANDSCAPE + FULL PORTRAIT === */
+  html, body {
+    height: 100dvh !important; min-height: 100dvh !important; max-height: 100dvh !important;
+    overflow: hidden !important; box-sizing: border-box !important;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (orientation: portrait) {
+    .ios-sidebar-top, .ios-sidebar-bottom { display: contents !important; }
+    body {
+      display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+      width: 100% !important;
+      padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+      gap: 0.9dvh !important;
+    }
+    body > div, .main-columns, .norms-badge, .top-bar-3 { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+
+    /* Шапка и кнопки растут строго от высоты экрана (dvh) */
+    body > div:first-child h2 { font-size: clamp(17px, 2.7dvh, 28px) !important; }
+    button.btn-settings, .settings-btn { padding: 1.1dvh 3.2vw !important; font-size: clamp(12px, 1.8dvh, 18px) !important; }
+    .norms-badge { padding: 0.7dvh 8px !important; }
+    .norms-summaryLine { font-size: clamp(10px, 1.55dvh, 16px) !important; }
+    .top-bar-3 button { padding: 1.3dvh 4px !important; font-size: clamp(12px, 1.85dvh, 18.5px) !important; }
+
+    /* Основная сетка колонок */
+    .main-columns { flex: 1 1 auto !important; min-height: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 2vw !important; }
+    .col-left, .col-right { display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 0.9dvh !important; min-height: 0 !important; height: 100% !important; }
+    .col-left > .field-box, .col-left > .mini-grid, .col-right > .wb-item { flex: 1 1 0 !important; min-height: 0 !important; }
+    .col-left .mini-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1.5vw !important; }
+
+    /* Карточки ввода: шрифт цифр и подписей растёт пропорционально высоте карточки (dvh) */
+    .col-left .field-box {
+      padding: 0.8dvh 2.4vw !important;
+      display: flex !important; flex-direction: column !important; justify-content: center !important;
+    }
+    .col-left .field-box label {
+      font-size: clamp(10.5px, 1.75dvh, 18px) !important;
+      margin-bottom: 0.3dvh !important;
+      line-height: 1.08 !important;
+    }
+    .col-left .field-box input {
+      height: 4.8dvh !important;
+      min-height: 26px !important;
+      font-size: clamp(19px, 3.7dvh, 38px) !important;
+      font-weight: 800 !important;
+      padding: 0 2px !important;
+    }
+    .col-left > .field-box:nth-child(1) input { font-size: clamp(21px, 4.1dvh, 42px) !important; }
+
+    /* Карточка Путевой лист */
+    .col-right { padding: 1dvh 2.4vw !important; }
+    .col-right .waybill-title { font-size: clamp(11px, 1.75dvh, 18px) !important; margin-bottom: 0.2dvh !important; }
+    .col-right .wb-item {
+      padding: 0.8dvh 2.4vw !important;
+      display: flex !important; flex-direction: column !important; justify-content: center !important;
+    }
+    .col-right .wb-item > span:first-child { font-size: clamp(10.5px, 1.75dvh, 18px) !important; margin-bottom: 0.2dvh !important; line-height: 1.08 !important; }
+    .col-right .wb-item b { font-size: clamp(20px, 3.8dvh, 39px) !important; line-height: 1.08 !important; }
+    #calc_c1 { font-size: clamp(22px, 4.2dvh, 43px) !important; }
+    #calc_b8, #calc_c4 { font-size: clamp(21px, 4dvh, 41px) !important; }
+    #calc_b8_cents, #calc_c4_cents { font-size: clamp(12.5px, 2.2dvh, 22px) !important; }
+
+    /* Нижняя панель и кнопки */
+    #status { font-size: clamp(11px, 1.75dvh, 18px) !important; }
+    #btnUndo, #btnRedo, #btnToggleMonth { padding: 1.3dvh 4px !important; font-size: clamp(12px, 1.85dvh, 18.5px) !important; }
+
+    /* Модальные окна Настройки и Итоги месяца */
+    #settingsPanel label, #monthSummaryPanel label { font-size: clamp(11px, 1.8dvh, 18px) !important; }
+    #settingsPanel input, #monthSummaryPanel input { font-size: clamp(18px, 3.2dvh, 32px) !important; height: 5.2dvh !important; }
+    #settingsPanel .section-title, #monthSummaryPanel .section-title { font-size: clamp(13px, 2.1dvh, 21px) !important; }
+    #settingsPanel button, #monthSummaryPanel button { font-size: clamp(12px, 1.85dvh, 18.5px) !important; padding: 1.4dvh 8px !important; }
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    body {
+      display: grid !important; grid-template-columns: 165px 1.15fr 0.85fr !important; grid-template-rows: 1fr auto !important; gap: 6px !important;
+      padding: max(4px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+    }
+    .ios-sidebar-top { grid-column: 1 !important; grid-row: 1 !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important; min-height: 0 !important; }
+    .ios-sidebar-top > div:first-child { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 4px !important; padding: 0 !important; }
+    .ios-sidebar-top h2 { font-size: 15px !important; text-align: center !important; }
+    button.btn-settings, .settings-btn { width: 100% !important; justify-content: center !important; padding: 6px !important; font-size: 11.5px !important; }
+    .norms-badge { padding: 4px 5px !important; }
+    .norms-summaryLine { white-space: normal !important; font-size: 9px !important; line-height: 1.2 !important; }
+    .top-bar-3 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4px !important; }
+    #btnReset { grid-column: 1 / -1 !important; padding: 6px 4px !important; font-size: 11.5px !important; }
+    #tabCar1, #tabCar2 { padding: 6px 2px !important; font-size: 11px !important; }
+
+    .ios-sidebar-bottom { grid-column: 1 !important; grid-row: 2 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
+    #status { font-size: 9.5px !important; text-align: center !important; padding: 0 !important; margin: 0 !important; }
+    .ios-sidebar-bottom > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4px !important; }
+    #btnUndo, #btnRedo { padding: 6px 2px !important; font-size: 10.5px !important; border-radius: 9px !important; }
+    #btnToggleMonth { grid-column: 1 / -1 !important; padding: 7px 4px !important; font-size: 11.5px !important; border-radius: 9px !important; }
+
+    .main-columns { grid-column: 2 / 4 !important; grid-row: 1 / 3 !important; display: grid !important; grid-template-columns: 1.15fr 0.85fr !important; gap: 6px !important; min-height: 0 !important; height: 100% !important; }
+    .col-left { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: 1.2fr 1fr 1fr 1fr 1fr !important; gap: 4px !important; min-height: 0 !important; height: 100% !important; }
+    .col-left .mini-grid { display: contents !important; }
+    .col-left > .field-box:nth-child(1) { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+    .col-left > .field-box:nth-child(1) input { font-size: 23px !important; height: 28px !important; font-weight: 800 !important; }
+    .col-left > .field-box:nth-child(2) { grid-column: 1 !important; grid-row: 2 !important; }
+    .col-left > .field-box:nth-child(3) { grid-column: 1 !important; grid-row: 3 !important; }
+    #box_m_city { grid-column: 2 !important; grid-row: 2 !important; }
+    #box_m_hwy  { grid-column: 2 !important; grid-row: 3 !important; }
+    #box_b4     { grid-column: 1 !important; grid-row: 4 !important; }
+    #box_b5     { grid-column: 2 !important; grid-row: 4 !important; }
+    .col-left > .mini-grid:last-child > .field-box:nth-child(1) { grid-column: 1 !important; grid-row: 5 !important; }
+    .col-left > .mini-grid:last-child > .field-box:nth-child(2) { grid-column: 2 !important; grid-row: 5 !important; }
+    .col-left .field-box { padding: 2px 7px !important; margin: 0 !important; display: flex !important; flex-direction: column !important; justify-content: center !important; min-height: 0 !important; }
+    .col-left .field-box label { font-size: 9px !important; line-height: 1.05 !important; margin-bottom: 1px !important; }
+    .col-left .field-box input { height: 22px !important; min-height: 22px !important; font-size: 15px !important; padding: 0 2px !important; }
+
+    .col-right { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: auto 1.2fr 1fr 1fr 1.1fr !important; gap: 4px !important; padding: 5px 7px !important; min-height: 0 !important; height: 100% !important; }
+    .col-right .waybill-title { grid-column: 1 / -1 !important; grid-row: 1 !important; font-size: 10px !important; margin: 0 !important; }
+    .col-right .wb-item:nth-child(2) { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+    #calc_c1 { font-size: 23px !important; font-weight: 800 !important; }
+    .col-right .wb-item:nth-child(3) { grid-column: 1 !important; grid-row: 3 !important; }
+    .col-right .wb-item:nth-child(4) { grid-column: 2 !important; grid-row: 3 !important; }
+    .col-right .wb-item:nth-child(5) { grid-column: 1 !important; grid-row: 4 !important; }
+    .col-right .wb-item:nth-child(6) { grid-column: 2 !important; grid-row: 4 !important; }
+    #wb_c4 { grid-column: 1 / -1 !important; grid-row: 5 !important; }
+    #calc_b8, #calc_c4 { font-size: 20px !important; }
+    #calc_b8_cents, #calc_c4_cents { font-size: 12px !important; }
+    .col-right .wb-item { padding: 2px 7px !important; margin: 0 !important; display: flex !important; flex-direction: column !important; justify-content: center !important; min-height: 0 !important; }
+    .col-right .wb-item > span:first-child { font-size: 9px !important; line-height: 1.05 !important; }
+    .col-right .wb-item b { font-size: 15px !important; line-height: 1.1 !important; }
+
+    
+  }
+
+
+  /* Синяя общая рамка для левой колонки и тонкие внутренние рамки в Путевом листе */
+  .col-left {
+    background: rgba(15, 23, 42, 0.72) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    padding: 1dvh 2.4vw !important;
+  }
+  .left-panel-title {
+    font-size: clamp(11px, 1.75dvh, 18px) !important;
+    font-weight: 800 !important;
+    color: #38bdf8 !important;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 0.2dvh !important;
+    white-space: nowrap;
+  }
+  .col-right .wb-item {
+    border: 1px solid rgba(52, 211, 153, 0.36) !important; background: rgba(16, 185, 129, 0.04) !important;
+    border-radius: 10px !important;
+  }
+  .slash-inputs {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+  .slash-inputs input {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .slash-sep {
+    font-size: clamp(18px, 3.2dvh, 30px) !important;
+    font-weight: 800 !important;
+    color: #64748b !important;
+    user-select: none;
+    flex: 0 0 auto !important;
+  }
+
+  /* Адаптация новой структуры под горизонтальный режим */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .left-panel-title { grid-column: 1 / -1 !important; grid-row: 1 !important; font-size: 10px !important; margin: 0 !important; }
+    .col-left { grid-template-rows: auto 1.2fr 1fr 1fr 1fr !important; padding: 5px 7px !important; }
+    .col-left > .field-box:nth-child(2) { grid-column: 1 / -1 !important; grid-row: 2 !important; } /* Спидометр нач. */
+    .col-left > .field-box:nth-child(2) input { font-size: 23px !important; height: 28px !important; font-weight: 800 !important; }
+    .col-left > .field-box:nth-child(3) { grid-column: 1 !important; grid-row: 3 !important; }      /* Одометр / Трасса */
+    #box_m_pair { grid-column: 2 !important; grid-row: 3 !important; }                              /* Город / Трасса мигалки */
+    .col-left > .mini-grid:nth-of-type(1) > .field-box:nth-child(1) { grid-column: 1 !important; grid-row: 4 !important; } /* Остаток */
+    .col-left > .mini-grid:nth-of-type(1) > .field-box:nth-child(2) { grid-column: 2 !important; grid-row: 4 !important; } /* Вебасто */
+    .col-left > .mini-grid:nth-of-type(2) > .field-box:nth-child(1) { grid-column: 1 !important; grid-row: 5 !important; } /* Заправка */
+    .col-left > .mini-grid:nth-of-type(2) > .field-box:nth-child(2) { grid-column: 2 !important; grid-row: 5 !important; } /* Коэфф. */
+    .slash-sep { font-size: 15px !important; }
+  }
+
+
+  /* Синхронная 6-строчная сетка для левой и правой колонок в вертикальном режиме */
+  @media (orientation: portrait) {
+    .col-left, .col-right {
+      display: grid !important;
+      grid-template-rows: auto repeat(6, minmax(0, 1fr)) !important;
+      gap: 0.9dvh !important;
+      align-items: stretch !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      padding: 1dvh 2.4vw !important;
+      box-sizing: border-box !important;
+    }
+    .left-panel-title, .waybill-title {
+      height: 2.4dvh !important;
+      line-height: 2.4dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .col-left > .field-box,
+    .col-left > .mini-grid,
+    .col-right > .wb-item {
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .col-left .mini-grid > .field-box {
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+  }
+
+
+  @media (orientation: portrait) {
+    .norms-badge {
+      padding: 1.4dvh 8px !important;
+      min-height: 5.2dvh !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+    }
+    .norms-summaryLine, .norms-badge * {
+      font-size: clamp(13px, 3.55vw, 18.5px) !important;
+      font-weight: 800 !important;
+      line-height: 1.25 !important;
+      letter-spacing: -0.2px !important;
+    }
+  }
+
+
+  @media (orientation: portrait) {
+    .main-columns {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 2vw !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .col-left, .col-right {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      justify-items: stretch !important;
+      padding: 1dvh 2.2vw !important;
+      box-sizing: border-box !important;
+    }
+    .col-left > *, .col-right > *, .col-right .wb-item {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      justify-self: stretch !important;
+      box-sizing: border-box !important;
+    }
+  }
+
+
+  /* Финальная полировка горизонтального режима iPhone */
+  @media (orientation: landscape) and (max-height: 500px) {
+    /* 1. Полоска норм в левой колонке переносится на 2-3 строки без обрезки */
+    .ios-sidebar-top .norms-badge {
+      padding: 4px 6px !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    .ios-sidebar-top .norms-summaryLine {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      font-size: 9.5px !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+    }
+
+    /* 2. Правая колонка: 2 равных столбца, Остаток топлива на всю ширину снизу */
+    .col-right {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    }
+    #wb_c4 {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+    }
+
+    /* 3. Крупные шрифты цифр и подписей в обеих колонках в горизонте */
+    .col-left .field-box label, .col-right .wb-item > span:first-child {
+      font-size: 10px !important;
+      margin-bottom: 2px !important;
+    }
+    .col-left .field-box input {
+      font-size: 19px !important;
+      height: 26px !important;
+      min-height: 26px !important;
+    }
+    .col-left > .field-box:nth-child(2) input,
+    #calc_c1 {
+      font-size: 27px !important;
+      height: 32px !important;
+    }
+    .col-right .wb-item b {
+      font-size: 19px !important;
+    }
+    #calc_b8, #calc_c4 {
+      font-size: 24px !important;
+    }
+    #calc_b8_cents, #calc_c4_cents {
+      font-size: 13.5px !important;
+    }
+    .slash-sep {
+      font-size: 18px !important;
+    }
+  }
+
+
+  /* Точная 5-строчная сетка для горизонтального режима iPhone */
+@media (orientation: landscape) and (max-height: 500px) {
+  body {
+    display: grid !important;
+    grid-template-columns: clamp(155px, 22vw, 195px) minmax(0, 1.06fr) minmax(0, 0.94fr) !important;
+    grid-template-rows: auto 1fr 1.6fr 1.6fr auto !important;
+    gap: 6px !important;
+    padding: max(4px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+    height: 100dvh !important;
+    box-sizing: border-box !important;
+  }
+
+  .ios-sidebar-top, .ios-sidebar-bottom, .ios-sidebar-top > div:first-child {
+    display: contents !important;
+  }
+
+  /* 1. Верхняя строка (Row 1): слева «Учет смены», справа на всю ширину — крупная панель норм */
+  .ios-sidebar-top > div:first-child h2 {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    text-align: center !important;
+    font-size: clamp(16px, 2.3vw, 20px) !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .ios-sidebar-top .norms-badge {
+    grid-column: 2 / 4 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+    padding: 6px 12px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .ios-sidebar-top .norms-summaryLine {
+    white-space: nowrap !important;
+    font-size: clamp(16.5px, 2.65vw, 24px) !important;
+    font-weight: 800 !important;
+  }
+
+  /* 2. Левая колонка управления: плотно без разрывов сверху вниз */
+  button.btn-settings, .settings-btn {
+    position: static !important;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    height: 100% !important;
+    justify-content: center !important;
+    font-size: clamp(15px, 2.1vw, 18px) !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+  }
+  .ios-sidebar-top .top-bar-3 {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    align-self: stretch !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+  }
+  #btnReset {
+    grid-column: 1 / -1 !important;
+    height: 100% !important;
+    padding: 4px !important;
+    font-size: clamp(15px, 2.1vw, 18px) !important;
+  }
+  #tabCar1, #tabCar2 {
+    height: 100% !important;
+    padding: 4px 2px !important;
+    font-size: clamp(12.5px, 1.7vw, 14.5px) !important;
+  }
+  .ios-sidebar-bottom > div:last-child {
+    grid-column: 1 !important;
+    grid-row: 4 / 5 !important;
+    align-self: stretch !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  #btnUndo, #btnRedo {
+    height: 100% !important;
+    padding: 4px 2px !important;
+    font-size: clamp(12px, 1.65vw, 14px) !important;
+  }
+  #btnToggleMonth {
+    grid-column: 1 / -1 !important;
+    height: 100% !important;
+    padding: 4px !important;
+    font-size: clamp(15px, 2.1vw, 18px) !important;
+  }
+
+  /* 3. Обе карточки (ПЕРЕД ВЫЕЗДОМ и ПУТЕВОЙ ЛИСТ) растянуты во всю высоту (Rows 2 -> 5) */
+    .main-columns {
+      grid-column: 2 / 4 !important;
+      grid-row: 2 / 5 !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr) !important;
+      gap: 6px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      align-items: stretch !important;
+    }
+    .col-left, .col-right {
+      height: 100% !important;
+      min-height: 0 !important;
+      padding: 5px 7px !important;
+    }
+
+    /* 4. Строка статуса «Готово к работе» в самом низу под листами (Row 5) */
+  #status {
+    grid-column: 1 / -1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    grid-row: 5 !important;
+    align-self: center !important;
+    text-align: center !important;
+    font-size: clamp(12.5px, 1.7vw, 14.5px) !important;
+    font-weight: 700 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 5. Пропорциональные шрифты в горизонтали (крупные подписи и цифры) */
+  .left-panel-title, .waybill-title {
+    font-size: clamp(13px, 1.8vw, 15.5px) !important;
+    font-weight: 800 !important;
+  }
+  .col-left .field-box label, .col-right .wb-item > span:first-child {
+    font-size: clamp(12px, 1.7vw, 14.5px) !important;
+    font-weight: 700 !important;
+    margin-bottom: 2px !important;
+    white-space: nowrap !important;
+  }
+  .col-left .field-box input {
+    font-size: clamp(22px, 3.2vw, 28px) !important;
+    height: clamp(26px, 7.2dvh, 34px) !important;
+    min-height: 25px !important;
+    font-weight: 800 !important;
+  }
+  .col-left > .field-box:nth-child(2) input,
+  #calc_c1 {
+    font-size: clamp(28px, 4.1vw, 38px) !important;
+    height: clamp(32px, 8.6dvh, 42px) !important;
+  }
+  .col-right .wb-item b {
+    font-size: clamp(21px, 3vw, 27px) !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+  #calc_b8, #calc_c4 {
+    font-size: clamp(24px, 3.5vw, 32px) !important;
+  }
+  #calc_b8_cents, #calc_c4_cents {
+    font-size: clamp(14px, 2vw, 18px) !important;
+  }
+  .slash-sep {
+    font-size: clamp(19px, 2.8vw, 25px) !important;
+  }
+}
+
+
+/* Режим открытых настроек: скрываем остальной экран, оставляем шапку с кнопкой Настройки и панель норм */
+body.settings-open .top-bar-3,
+body.settings-open .main-columns,
+body.settings-open #status,
+body.settings-open .ios-sidebar-bottom {
+  display: none !important;
+}
+
+@media (orientation: portrait) {
+  body.settings-open {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  body.settings-open .ios-sidebar-top {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  body.settings-open .norms-badge {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 10px !important;
+  }
+  body.settings-open #settingsPanel.open .settings-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  body.settings-open #settingsPanel.open .field-box:last-child {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  body.settings-open {
+    grid-template-columns: clamp(155px, 22vw, 195px) 1fr !important;
+    grid-template-rows: auto auto 1fr !important;
+    align-content: start !important;
+  }
+  body.settings-open .ios-sidebar-top > div:first-child h2 {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  body.settings-open button.btn-settings,
+  body.settings-open .settings-btn {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    align-self: start !important;
+    height: 44px !important;
+  }
+  body.settings-open .ios-sidebar-top .norms-badge {
+    grid-column: 2 !important;
+    grid-row: 1 / 3 !important;
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 10px 14px !important;
+  }
+  body.settings-open #settingsPanel.open {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  body.settings-open #settingsPanel .section-title {
+    font-size: 14px !important;
+    margin-bottom: 8px !important;
+  }
+  body.settings-open #settingsPanel .settings-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.settings-open #settingsPanel .field-box {
+    padding: 6px 10px !important;
+  }
+  body.settings-open #settingsPanel .field-box label {
+    font-size: 12px !important;
+    margin-bottom: 2px !important;
+  }
+  body.settings-open #settingsPanel .field-box input {
+    font-size: 22px !important;
+    height: 30px !important;
+  }
+}
+
+
+/* Режим открытых Итогов месяца: скрываем всё остальное в обеих ориентациях */
+body.month-open .ios-sidebar-top,
+body.month-open .main-columns,
+body.month-open #status,
+body.month-open .ios-sidebar-bottom > div:last-child {
+  display: none !important;
+}
+
+body.month-open {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 12px !important;
+}
+
+body.month-open .ios-sidebar-bottom {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+@media (orientation: portrait) {
+  body.month-open {
+    justify-content: flex-start !important;
+    padding-top: max(12px, env(safe-area-inset-top, 12px)) !important;
+  }
+}
+
+body.month-open #monthSummaryPanel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  padding: 14px !important;
+  gap: 12px !important;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  body.month-open #monthSummaryPanel {
+    max-width: 560px !important;
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
+  body.month-open #monthSummaryPanel .section-title {
+    font-size: 15px !important;
+  }
+}
+
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #normsSummaryLine,
+  #normsSummaryLine *,
+  .ios-sidebar-top .norms-summaryLine,
+  .ios-sidebar-top .norms-summaryLine b,
+  .ios-sidebar-top .norms-summaryLine span {
+    font-size: clamp(15px, 2.25vw, 20.5px) !important;
+    line-height: 1.2 !important;
+    font-weight: 800 !important;
+  }
+}
+
+
+/* Адаптация шрифтов и высот под любые разрешения (320px - 956px) в обеих ориентациях */
+@media (orientation: portrait) {
+  .norms-summaryLine,
+  .norms-summaryLine *,
+  #normsSummaryLine,
+  #normsSummaryLine * {
+    font-size: clamp(9.8px, 3.15vw, 13.5px) !important;
+    white-space: nowrap !important;
+  }
+  #btnToggleMonth {
+    font-size: clamp(11px, 3.4vw, 14px) !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    white-space: nowrap !important;
+  }
+  .col-left .field-box label,
+  .col-right .wb-item > span:first-child {
+    font-size: clamp(10.5px, 3.3vw, 13px) !important;
+    white-space: nowrap !important;
+  }
+  .col-left .field-box input {
+    font-size: clamp(18px, 5.8vw, 24px) !important;
+  }
+  .col-left > .field-box:nth-child(2) input,
+  #calc_c1 {
+    font-size: clamp(22px, 7.2vw, 32px) !important;
+  }
+  .col-right .wb-item b {
+    font-size: clamp(17px, 5.4vw, 23px) !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .left-panel-title, .waybill-title {
+    font-size: clamp(10.5px, min(1.6vw, 3.2dvh), 14.5px) !important;
+  }
+  .col-left .field-box label,
+  .col-right .wb-item > span:first-child {
+    font-size: clamp(10px, min(1.5vw, 3.1dvh), 13.5px) !important;
+    margin-bottom: 1px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  .col-left .field-box {
+    padding: 2px 6px !important;
+    min-height: 0 !important;
+  }
+  .col-left .field-box input {
+    font-size: clamp(15px, min(2.7vw, 5.4dvh), 26px) !important;
+    height: clamp(20px, 6.2dvh, 32px) !important;
+    min-height: 19px !important;
+    line-height: 1 !important;
+    padding: 0 4px !important;
+  }
+  .col-left > .field-box:nth-child(2) input,
+  #calc_c1 {
+    font-size: clamp(19px, min(3.5vw, 6.8dvh), 35px) !important;
+    height: clamp(24px, 7.4dvh, 40px) !important;
+    line-height: 1 !important;
+  }
+  .col-right .wb-item {
+    padding: 2px 8px !important;
+    min-height: 0 !important;
+  }
+  .col-right .wb-item b {
+    font-size: clamp(15px, min(2.6vw, 5.2dvh), 25px) !important;
+    line-height: 1.05 !important;
+  }
+  #calc_b8, #calc_c4 {
+    font-size: clamp(17px, min(3vw, 5.8dvh), 30px) !important;
+    line-height: 1.05 !important;
+  }
+  #calc_b8_cents, #calc_c4_cents {
+    font-size: clamp(11px, min(1.8vw, 3.5dvh), 17px) !important;
+  }
+  .slash-sep {
+    font-size: clamp(14px, min(2.4vw, 4.8dvh), 23px) !important;
+  }
+  #normsSummaryLine,
+  #normsSummaryLine *,
+  .ios-sidebar-top .norms-summaryLine,
+  .ios-sidebar-top .norms-summaryLine b,
+  .ios-sidebar-top .norms-summaryLine span {
+    font-size: clamp(12.5px, min(2.1vw, 4.2dvh), 20px) !important;
+  }
+}
+
+
+/* Защита от сжатия вёрстки при появлении клавиатуры + плавный сдвиг активного поля */
+html, body {
+  height: var(--app-full-height, 100svh) !important;
+  min-height: var(--app-full-height, 100svh) !important;
+  max-height: var(--app-full-height, 100svh) !important;
+}
+body {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+</style>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Учёт смены">
+</head>
+<body>
+  <div class="ios-sidebar-top">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 2px;">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #7dd3fc; white-space: nowrap;">🚗 Учёт смены</h2>
+    <button type="button" class="btn-settings" onclick="toggleSettings()" style="padding: 6px 10px; font-size: 12px; display: flex; align-items: center; gap: 4px;">⚙️ Настройки</button>
+  </div>
+  <div class="norms-badge" style="flex-direction: column; align-items: stretch; padding: 6px 8px; cursor: default;">
+    <div id="normsSummaryLine" style="font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;">
+      Гор <b id="badgeCity">0</b> • Трас <b id="badgeHwy">0</b> • Бак <b id="badgeTank">0</b>л • Одом <b id="badgeOdo">+0%</b> • Web <b id="badgeWeb">0</b>
+    </div>
+    <div class="settings-panel" id="settingsPanel" style="border: none; background: transparent; padding: 2px 0; margin-top: 0; border-radius: 0;">
+      <div class="section-title" style="color:#38bdf8; margin-bottom:4px;">⚙️ Настройки расчёта автомобиля</div>
+      <div class="settings-grid">
+        <div class="field-box highlight"><label>Город (л/100 км)</label><input type="number" step="any" id="rateCity" value="0" inputmode="decimal" oninput="saveNorms()"></div>
+        <div class="field-box highlight"><label>Трасса (л/100 км)</label><input type="number" step="any" id="rateHwy" value="0" inputmode="decimal" oninput="saveNorms()"></div>
+        <div class="field-box highlight"><label>Надбавка одом. (%)</label><input type="number" step="any" id="odoBonus" value="0" inputmode="decimal" oninput="saveNorms()"></div>
+        <div class="field-box highlight"><label>Отопитель (л/час)</label><input type="number" step="any" id="rateWebasto" value="0" inputmode="decimal" oninput="saveNorms()"></div>
+        <div class="field-box highlight"><label>Объём бака (л)</label><input type="number" step="any" id="tankCap" value="0" inputmode="decimal" oninput="saveNorms()"></div>
+      </div>
+    </div>
+  </div>
+  <div class="top-bar-3">
+    <button type="button" class="btn-reset" id="btnReset" onclick="handleResetShift()" style="padding: 9px 6px; font-size: 12px; border-radius: 11px;">🔄 Новая смена</button>
+    <button type="button" class="car-tab active" id="tabCar1" onclick="switchCar(1)" style="padding: 9px 4px; font-size: 12px;">🚗 Авто 1</button>
+    <button type="button" class="car-tab" id="tabCar2" onclick="switchCar(2)" style="padding: 9px 4px; font-size: 12px;">🚙 Авто 2</button>
+  </div>
+  </div>
+  <div class="main-columns">
+    <div class="col-left">
+      <div class="left-panel-title">📋 ПЕРЕД ВЫЕЗДОМ</div>
+      <div class="field-box highlight"><label>Спидометр нач.</label><input type="number" step="any" id="b1" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()"></div>
+
+      <div class="field-box highlight slash-card">
+        <label>Трип / Трасса</label>
+        <div class="slash-inputs">
+          <input type="number" step="any" id="b2" placeholder="0" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()">
+          <span class="slash-sep">/</span>
+          <input type="number" step="any" id="b3" placeholder="0" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()">
+        </div>
+      </div>
+
+      <div class="field-box slash-card" id="box_m_pair" style="border-color: #f59e0b;">
+        <label style="color: #fbbf24;">🚨 Гор / Трасса</label>
+        <div class="slash-inputs">
+          <input type="number" step="any" id="m_city" placeholder="0" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()">
+          <span class="slash-sep" style="color: #fbbf24;">/</span>
+          <input type="number" step="any" id="m_hwy" placeholder="0" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()">
+        </div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="field-box highlight" id="box_b4"><label>Остаток</label><input type="number" step="any" id="b4" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()"></div>
+        <div class="field-box highlight"><label>Вебасто</label><input type="number" step="any" id="c7" placeholder="0 ч" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()"></div>
+      </div>
+
+      <div class="field-box highlight" id="box_b5"><label>Заправка</label><input type="number" step="any" id="b5" placeholder="0" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()"></div>
+
+      <div class="field-box highlight"><label>Коэфф.</label><input type="number" step="any" id="b6" value="1" inputmode="decimal" oninput="recalcLive()" onchange="recordSnapshot()"></div>
+    </div>
+
+    <div class="col-right">
+      <div class="waybill-title">📋 Путевой лист</div>
+      <div class="wb-item"><span>Спидометр кон</span><div><b id="calc_c1">0</b></div></div>
+      <div class="wb-item"><span>Общий пробег</span><div><b id="calc_c2">0</b> <small>км</small> </div></div>
+      <div class="wb-item" id="wb_b3"><span>Трасса</span><div><b id="calc_b3">0</b> <small>км</small></div></div>
+      <div class="wb-item" id="wb_beacon"><span>🚨 Город / Трасса</span><div><b id="calc_beacon">0 / 0</b> </div></div>
+      <div class="wb-item"><span>Расход</span><div style="display:flex; align-items:baseline; gap:3px; white-space:nowrap;"><b id="calc_b8" style="font-size:24px;">0</b> <small>л</small> <span id="calc_b8_cents" style="font-size:13px; color:#6ee7b7; opacity:0.75; font-weight:600;">(.000)</span></div></div>
+      <div class="wb-item" id="wb_c4"><span>Остаток топлива</span><div style="display: flex; align-items: baseline; gap: 3px; white-space: nowrap;"><b id="calc_c4" style="font-size: 24px;">0</b> <small>л</small> <span id="calc_c4_cents" style="font-size: 13px; color: #6ee7b7; opacity: 0.75; font-weight: 600;">(.000)</span></div></div>
+    </div>
+  </div>
+  <div class="ios-sidebar-bottom">
+  <div id="status">Готово к работе</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; width: 100%;">
+    <button type="button" class="btn-hist" id="btnUndo" onclick="undoAction()" disabled style="padding: 10px 4px; font-size: 12px; border-radius: 12px;">↩️ Назад</button>
+    <button type="button" class="btn-hist" id="btnRedo" onclick="redoAction()" disabled style="padding: 10px 4px; font-size: 12px; border-radius: 12px;">↪️ Вперёд</button>
+    <button type="button" class="btn-hist" id="btnToggleMonth" onclick="toggleMonthSummary()" style="padding: 10px 6px; font-size: 12px; border-radius: 12px; border-color: #38bdf8; color: #38bdf8;">📊 Итоги месяца</button>
+  </div>
+  </div>
+  <div class="summary" id="monthSummaryPanel" style="display: none; flex-direction: column; gap: 12px; padding: 14px; border: 1.5px solid #38bdf8;">
+    <div style="display: flex; justify-content: center; align-items: center;">
+      <div class="section-title" style="margin: 0; font-size: 15px; color: #7dd3fc;">📊 Итоги за месяц</div>
+    </div>
+    <div style="background-color: #0e1525; border: 1px solid #28354f; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <div class="sum-block-title" style="font-size: 12px; margin-bottom: 8px;">Пробег за месяц, км</div>
+        <div class="sum-subgrid-2" style="gap: 8px;">
+          <div class="sum-cell" style="padding: 10px 6px;"><label style="font-size: 11px;">Город</label><input type="number" step="any" id="f3" inputmode="decimal" oninput="saveMonthManual()" onchange="recordSnapshot()" style="font-size: 20px;"></div>
+          <div class="sum-cell" style="padding: 10px 6px;"><label style="font-size: 11px;">Трасса</label><input type="number" step="any" id="f4" inputmode="decimal" oninput="saveMonthManual()" onchange="recordSnapshot()" style="font-size: 20px;"></div>
+        </div>
+      </div>
+      <div style="border-top: 1px solid #1e293b; padding-top: 12px;">
+        <div class="sum-block-title" style="color: #38bdf8; font-size: 12px; margin-bottom: 8px;">Топливо за месяц, л</div>
+        <div class="sum-subgrid-2" style="gap: 8px;">
+          <div class="sum-cell" style="padding: 10px 6px;"><label style="font-size: 11px;">Заправка</label><input type="number" step="any" id="f5" inputmode="decimal" oninput="saveMonthManual()" onchange="recordSnapshot()" style="font-size: 20px;"></div>
+          <div class="sum-cell" style="padding: 10px 6px;"><label style="font-size: 11px;">Расход</label><input type="number" step="any" id="f6" inputmode="decimal" oninput="saveMonthManual()" onchange="recordSnapshot()" style="font-size: 20px;"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+      <button type="button" id="btnMonthReset" onclick="handleResetMonth()" style="background: #2b1116; border: 1px solid #ef4444; color: #fca5a5; padding: 12px 8px; font-size: 13px; font-weight: 700; border-radius: 12px; cursor: pointer;">🗑 Сбросить месяц</button>
+      <button type="button" onclick="toggleMonthSummary()" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); border: none; color: #fff; padding: 12px 8px; font-size: 13px; font-weight: 700; border-radius: 12px; cursor: pointer;">✕ Закрыть</button>
+    </div>
+  </div>
+  <script>
+    var ACTIVE_CAR_KEY = "lite_rashod_active_car";
+    var currentCar = Number(window.localStorage.getItem(ACTIVE_CAR_KEY)) || 1;
+    function getStorageKey() { return currentCar === 1 ? "lite_rashod_car1" : "lite_rashod_car2"; }
+    function getDefaultState() { return { b1: "", b4: "", b2: "", b3: "", b5: "", b6: "1", c7: "", m_city: "", m_hwy: "", e2: 0, f3: 0, f4: 0, f5: 0, f6: 0, rateCity: "0", rateHwy: "0", odoBonus: "0", rateWebasto: "0", tankCap: "0", savedCents: 0 }; }
+    var memoryState = getDefaultState();
+    var historyStack = [];
+    var historyIndex = -1;
+        var isShiftRecorded = false;
+    function setSaveButtonLocked(locked) {
+      isShiftRecorded = locked;
+      var btn = document.getElementById("btnSave");
+      if (!btn) return;
+      btn.disabled = locked;
+      btn.style.opacity = locked ? "0.4" : "1";
+      btn.style.pointerEvents = locked ? "none" : "auto";
+      btn.innerHTML = locked ? "<span>🔒</span><span>Записано</span>" : "<span>✅</span><span>Запись</span>";
+    }
+
+    function loadData() {
+      try {
+        var s = window.localStorage.getItem(getStorageKey());
+        if (s) { memoryState = JSON.parse(s); return memoryState; }
+      } catch (e) {}
+      memoryState = getDefaultState();
+      return memoryState;
+    }
+    function saveData(d) {
+      memoryState = d;
+      try { window.localStorage.setItem(getStorageKey(), JSON.stringify(d)); } catch (e) {}
+    }
+    function toggleSettings() {
+  var p = document.getElementById("settingsPanel");
+  var line = document.getElementById("normsSummaryLine");
+  var btn = document.querySelector(".btn-settings");
+  var isOpen = p.classList.toggle("open");
+  document.body.classList.toggle("settings-open", isOpen);
+  if (line) line.style.display = isOpen ? "none" : "block";
+  if (btn) {
+    btn.innerHTML = isOpen ? "💾 Сохранить" : "⚙️ Настройки";
+    btn.style.borderColor = isOpen ? "#10b981" : "";
+    btn.style.color = isOpen ? "#6ee7b7" : "";
+    btn.style.background = isOpen ? "rgba(16, 185, 129, 0.22)" : "";
+  }
+  if (!isOpen && typeof saveNorms === "function") saveNorms();
+}
+    function toggleMonthSummary() {
+  var m = document.getElementById("monthSummaryPanel");
+  if (!m) return;
+  var isOpen = (m.style.display === "none" || !m.style.display);
+  m.style.display = isOpen ? "flex" : "none";
+  document.body.classList.toggle("month-open", isOpen);
+}
+    function saveNorms() {
+      var d = loadData();
+      d.rateCity = document.getElementById("rateCity").value;
+      d.rateHwy = document.getElementById("rateHwy").value;
+      d.odoBonus = document.getElementById("odoBonus").value;
+      d.rateWebasto = document.getElementById("rateWebasto").value;
+      d.tankCap = document.getElementById("tankCap").value;
+      saveData(d);
+      recalcLive();
+    }
+    function switchCar(carNum) {
+      if (currentCar === carNum) return;
+      currentCar = carNum;
+      try { window.localStorage.setItem(ACTIVE_CAR_KEY, String(carNum)); } catch (e) {}
+      historyStack = [];
+      historyIndex = -1;
+      renderAll();
+      setSaveButtonLocked(false);
+      recordSnapshot();
+      document.getElementById("status").innerText = (carNum === 1 ? "🚗 Выбран: Авто 1" : "🚙 Выбран: Авто 2");
+    }
+    function cleanNum(id, def) {
+      var el = document.getElementById(id);
+      if (!el) return def;
+      var v = String(el.value).split(",").join(".");
+      var n = Number(v);
+      return isNaN(n) || v === "" ? def : n;
+    }
+    function updateHistoryButtons() {
+      document.getElementById("btnUndo").disabled = (historyIndex <= 0);
+      document.getElementById("btnRedo").disabled = (historyIndex >= historyStack.length - 1);
+    }
+    function recordSnapshot() {
+      var snap = JSON.stringify(loadData());
+      if (historyIndex >= 0 && historyStack[historyIndex] === snap) return;
+      historyStack = historyStack.slice(0, historyIndex + 1);
+      historyStack.push(snap);
+      if (historyStack.length > 20) { historyStack.shift(); }
+      historyIndex = historyStack.length - 1;
+      updateHistoryButtons();
+    }
+    function undoAction() {
+      if (historyIndex > 0) {
+        historyIndex--;
+        var prev = JSON.parse(historyStack[historyIndex]);
+        saveData(prev);
+        renderAll();
+        updateHistoryButtons();
+        setSaveButtonLocked(false);
+        document.getElementById("status").innerText = "↩️ Возвращено на шаг назад (" + (historyIndex + 1) + "/" + historyStack.length + ")";
+      }
+    }
+    function redoAction() {
+      if (historyIndex < historyStack.length - 1) {
+        historyIndex++;
+        var next = JSON.parse(historyStack[historyIndex]);
+        saveData(next);
+        renderAll();
+        updateHistoryButtons();
+        document.getElementById("status").innerText = "↪️ Действие возвращено (" + (historyIndex + 1) + "/" + historyStack.length + ")";
+      }
+    }
+    function getCalculated() {
+      var b1 = cleanNum("b1", 0), b4 = cleanNum("b4", 0), b2 = cleanNum("b2", 0), b3 = cleanNum("b3", 0), b5 = cleanNum("b5", 0), b6 = cleanNum("b6", 1), c7 = cleanNum("c7", 0);
+      var mCity = cleanNum("m_city", 0), mHwy = cleanNum("m_hwy", 0);
+      var rCity = cleanNum("rateCity", 13.6), rHwy = cleanNum("rateHwy", 11.3);
+      var odoPct = cleanNum("odoBonus", 0), rWeb = cleanNum("rateWebasto", 0.4);
+      var tankCap = cleanNum("tankCap", 80);
+
+      var c2 = Math.floor(b2 * (1 + odoPct / 100));
+      var c1 = b1 + c2;
+      var beaconTotal = mCity + mHwy;
+
+      var isOverHwy = (b3 > c2);
+      var isOverTotalSplit = ((b3 + mCity + mHwy) > c2);
+
+      var remAfterBeacon = Math.max(0, c2 - beaconTotal);
+      var validNormHwy = Math.min(b3, remAfterBeacon);
+      var normCity = Math.max(0, remAfterBeacon - validNormHwy);
+      var c3 = normCity + mCity;
+
+      var fuelNormal = (normCity * (rCity / 100)) + (validNormHwy * (rHwy / 100));
+      var fuelBeacon = ((mCity * (rCity / 100)) + (mHwy * (rHwy / 100))) * 1.05;
+      var rawFuel = ((fuelNormal + fuelBeacon) * b6) + (c7 * rWeb);
+
+      var b8 = Math.floor(rawFuel * 1000) / 1000;
+      var d = loadData();
+      var myCents = Number(d.savedCents) || 0;
+      var totalFuel = b4 + b5 + myCents;
+      var c4 = totalFuel - b8;
+
+      var isOverTank = (c4 > tankCap);
+      var isLowFuel = (tankCap > 0) && (c4 < tankCap * 0.1);
+
+      return { b1: b1, b4: b4, b2: b2, b3: b3, b5: b5, b6: b6, c7: c7, mCity: mCity, mHwy: mHwy, beaconTotal: beaconTotal, c1: c1, c2: c2, c3: c3, b8: b8, c4: c4, rCity: rCity, rHwy: rHwy, odoPct: odoPct, rWeb: rWeb, tankCap: tankCap, totalFuel: totalFuel, isOverTank: isOverTank, isLowFuel: isLowFuel, isOverHwy: isOverHwy, isOverTotalSplit: isOverTotalSplit };
+    }
+
+    function recalcLive() {
+      var c = getCalculated();
+      document.getElementById("calc_c1").innerText = c.c1;
+      document.getElementById("calc_c2").innerText = c.c2;
+      document.getElementById("calc_b3").innerText = c.b3;
+      var beaconEl = document.getElementById("calc_beacon");
+      if (beaconEl) beaconEl.innerText = c.mCity + " / " + c.mHwy;
+      var b8Whole = Math.floor(c.b8 + 1e-6);
+      var b8Cents = Math.max(0, Math.round((c.b8 - b8Whole) * 1000));
+      if (b8Cents >= 1000) { b8Whole += 1; b8Cents = 0; }
+      document.getElementById("calc_b8").innerText = b8Whole;
+      var b8CentsEl = document.getElementById("calc_b8_cents");
+      if (b8CentsEl) b8CentsEl.innerText = "(." + String(b8Cents).padStart(3, "0") + ")";
+      var c4Whole = Math.floor(c.c4 + 1e-6);
+      var c4Cents = Math.max(0, Math.round((c.c4 - c4Whole) * 1000));
+      if (c4Cents >= 1000) { c4Whole += 1; c4Cents = 0; }
+      document.getElementById("calc_c4").innerText = c4Whole;
+      var centsEl = document.getElementById("calc_c4_cents");
+      if (centsEl) centsEl.innerText = "(." + String(c4Cents).padStart(3, "0") + ")";
+      document.getElementById("badgeCity").innerText = c.rCity;
+      document.getElementById("badgeHwy").innerText = c.rHwy;
+      document.getElementById("badgeOdo").innerText = (c.odoPct >= 0 ? "+" : "") + c.odoPct + "%";
+      document.getElementById("badgeWeb").innerText = c.rWeb;
+      document.getElementById("badgeTank").innerText = c.tankCap;
+      var wbC4 = document.getElementById("wb_c4");
+      wbC4.classList.toggle("warn-low", (c.isLowFuel && (c.b4 > 0 || c.b2 > 0)) || c.isOverTank);
+
+      document.getElementById("box_b4").classList.toggle("warn-over", c.isOverTank);
+      document.getElementById("box_b5").classList.toggle("warn-over", c.isOverTank);
+
+      var boxB3 = document.getElementById("box_b3");
+      var wbB3 = document.getElementById("wb_b3");
+      var boxMCity = document.getElementById("box_m_city");
+      var boxMHwy = document.getElementById("box_m_hwy");
+      var wbBeacon = document.getElementById("wb_beacon");
+
+      if (boxB3) boxB3.classList.toggle("warn-over", c.isOverHwy || c.isOverTotalSplit);
+      if (wbB3) wbB3.classList.toggle("warn-over", c.isOverHwy || c.isOverTotalSplit);
+      if (boxMCity) boxMCity.classList.toggle("warn-over", c.isOverTotalSplit);
+      if (boxMHwy) boxMHwy.classList.toggle("warn-over", c.isOverTotalSplit);
+      if (wbBeacon) wbBeacon.classList.toggle("warn-over", c.isOverTotalSplit);
+
+      var st = document.getElementById("status");
+      if (c.isOverHwy) {
+        st.className = "status-warn";
+        st.innerText = "⚠️ Ошибка: трасса (" + c.b3 + " км) больше общего пробега (" + c.c2 + " км)!";
+      } else if (c.isOverTotalSplit) {
+        st.className = "status-warn";
+        st.innerText = "⚠️ Ошибка: трасса + мигалки (" + (c.b3 + c.beaconTotal) + " км) больше общего пробега (" + c.c2 + " км)!";
+      } else if (c.isOverTank) {
+        st.className = "status-warn";
+        st.innerText = "⚠️ Превышен объём бака (" + c.tankCap + " л)! Остаток на конец: " + c.c4.toFixed(2) + " л";
+      } else if (c.isLowFuel && (c.b4 > 0 || c.b2 > 0)) {
+        st.className = "status-warn";
+        st.innerText = "⚠️ Внимание: остаток топлива меньше 10% бака (< " + (c.tankCap * 0.1).toFixed(1) + " л)!";
+      } else if (st.className === "status-warn") {
+        st.className = "";
+        st.innerText = "Готово к работе";
+      }
+
+      var d = loadData();
+      d.b1 = document.getElementById("b1").value;
+      d.b4 = document.getElementById("b4").value;
+      d.b2 = document.getElementById("b2").value;
+      d.b3 = document.getElementById("b3").value;
+      d.b5 = document.getElementById("b5").value;
+      d.b6 = document.getElementById("b6").value;
+      d.c7 = document.getElementById("c7").value;
+      d.m_city = document.getElementById("m_city").value;
+      d.m_hwy = document.getElementById("m_hwy").value;
+      saveData(d);
+    }
+    function saveMonthManual() {
+      var d = loadData(); d.f3 = cleanNum("f3", 0); d.f4 = cleanNum("f4", 0); d.f5 = cleanNum("f5", 0); d.f6 = cleanNum("f6", 0); saveData(d);
+      document.getElementById("status").innerText = "✎ Итоги месяца обновлены вручную";
+    }
+    function renderAll() {
+      var d = loadData();
+      document.getElementById("tabCar1").classList.toggle("active", currentCar === 1);
+      document.getElementById("tabCar2").classList.toggle("active", currentCar === 2);
+      document.getElementById("b1").value = d.b1; 
+      document.getElementById("b4").value = d.b4; 
+      document.getElementById("b2").value = d.b2; 
+      document.getElementById("b3").value = d.b3; 
+      document.getElementById("b5").value = d.b5; 
+      document.getElementById("b6").value = d.b6 || "1"; 
+      document.getElementById("c7").value = d.c7;
+      document.getElementById("m_city").value = d.m_city || "";
+      document.getElementById("m_hwy").value = d.m_hwy || "";
+      document.getElementById("rateCity").value = d.rateCity || "13.6";
+      document.getElementById("rateHwy").value = d.rateHwy || "11.3";
+      document.getElementById("odoBonus").value = (d.odoBonus !== undefined && d.odoBonus !== "") ? d.odoBonus : "0";
+      document.getElementById("rateWebasto").value = (d.rateWebasto !== undefined && d.rateWebasto !== "") ? d.rateWebasto : "0.4";
+      document.getElementById("tankCap").value = (d.tankCap !== undefined && d.tankCap !== "") ? d.tankCap : "80";
+      document.getElementById("f3").value = Number(d.f3 || 0).toFixed(0); 
+      document.getElementById("f4").value = Number(d.f4 || 0).toFixed(0); 
+      document.getElementById("f5").value = Number(d.f5 || 0).toFixed(2); 
+      document.getElementById("f6").value = Number(d.f6 || 0).toFixed(2);
+      recalcLive();
+    }
+    function handleResetShift() {
+      var c = getCalculated();
+      var st = document.getElementById("status");
+      if (c.isOverTank) {
+        st.className = "status-warn";
+        st.innerText = "⛔ Ошибка: превышен объём бака " + c.tankCap + " л (в баке " + c.totalFuel.toFixed(1) + " л)!";
+        if (!confirm("⚠️ Внимание! Превышен лимит бака (" + c.tankCap + " л).\nНачальный остаток + заправка = " + c.c4.toFixed(2) + " л.\n\nВсё равно записать смену и начать новую?")) {
+          return;
+        }
+      }
+      recordSnapshot();
+      var d = loadData();
+      d.f3 = (Number(d.f3) || 0) + c.c3;
+      d.f4 = (Number(d.f4) || 0) + c.b3;
+      d.f5 = (Number(d.f5) || 0) + c.b5;
+      d.f6 = (Number(d.f6) || 0) + c.b8;
+      d.b1 = c.c1;
+      var wholeFuel = Math.floor(c.c4 + 1e-6);
+      d.savedCents = Math.max(0, Math.round((c.c4 - wholeFuel) * 1000) / 1000);
+      d.b4 = wholeFuel;
+      d.b2 = "";
+      d.b3 = "";
+      d.b5 = "";
+      d.c7 = "";
+      d.m_city = "";
+      d.m_hwy = "";
+      saveData(d);
+      renderAll();
+      recordSnapshot();
+      st.className = "";
+      st.innerText = "✅ Смена записана!";
+    }
+    function handleResetMonth() {
+      recordSnapshot();
+      var d = loadData(); d.f3 = 0; d.f4 = 0; d.f5 = 0; d.f6 = 0;
+      saveData(d); renderAll(); recordSnapshot();
+      document.getElementById("status").innerText = "🗑 Итоги месяца обнулены";
+    }
+    var wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', function() { wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+    document.addEventListener('touchstart', requestWakeLock, { passive: true });
+    document.addEventListener('click', requestWakeLock);
+
+    window.onload = function() {
+      renderAll();
+      recordSnapshot();
+      requestWakeLock();
+    };
+  </script>
+
+<script>
+(function() {
+  var currentShift = 0;
+
+  function lockFullHeight() {
+    var h = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    if (window.visualViewport && window.visualViewport.height > h) {
+      h = window.visualViewport.height;
+    }
+    document.documentElement.style.setProperty("--app-full-height", h + "px");
+  }
+
+  function updateKeyboardShift() {
+    var active = document.activeElement;
+    if (!active || active.tagName !== "INPUT") {
+      if (currentShift !== 0) {
+        currentShift = 0;
+        document.body.style.transform = "translateY(0px)";
+      }
+      return;
+    }
+
+    var vv = window.visualViewport;
+    var visibleHeight = vv ? vv.height : window.innerHeight;
+    var offsetTop = vv ? vv.offsetTop : 0;
+
+    // Если клавиатура не открыта (видимая высота почти равна полной), возвращаем на место
+    var fullH = parseFloat(document.documentElement.style.getPropertyValue("--app-full-height")) || window.innerHeight;
+    if (visibleHeight >= fullH * 0.88) {
+      currentShift = 0;
+      document.body.style.transform = "translateY(0px)";
+      return;
+    }
+
+    // Вычисляем текущее положение поля с учётом уже применённого сдвига
+    var rect = active.getBoundingClientRect();
+    var naturalBottom = rect.bottom + currentShift;
+    var naturalTop = rect.top + currentShift;
+    var fieldHeight = rect.height;
+
+    // Целевая позиция: поле должно быть с комфортным отступом (16px) выше верхнего края клавиатуры
+    var safeBottom = visibleHeight - 16;
+    if (naturalBottom > safeBottom) {
+      var neededShift = naturalBottom - safeBottom;
+      // Ставим поле примерно по центру видимой области, если места хватает
+      var centerTarget = (visibleHeight - fieldHeight) / 2;
+      if (naturalTop - centerTarget > neededShift) {
+        neededShift = naturalTop - centerTarget;
+      }
+      currentShift = Math.max(0, Math.round(neededShift));
+      document.body.style.transform = "translateY(-" + currentShift + "px)";
+    } else {
+      currentShift = 0;
+      document.body.style.transform = "translateY(0px)";
+    }
+  }
+
+  lockFullHeight();
+
+  window.addEventListener("orientationchange", function() {
+    currentShift = 0;
+    document.body.style.transform = "translateY(0px)";
+    setTimeout(lockFullHeight, 250);
+    setTimeout(lockFullHeight, 500);
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function() {
+      // Если клавиатура закрылась, обновляем эталонную высоту
+      if (!document.activeElement || document.activeElement.tagName !== "INPUT") {
+        lockFullHeight();
+      }
+      updateKeyboardShift();
+    });
+    window.visualViewport.addEventListener("scroll", updateKeyboardShift);
+  }
+
+  document.addEventListener("focusin", function(e) {
+    if (e.target && e.target.tagName === "INPUT") {
+      setTimeout(updateKeyboardShift, 80);
+      setTimeout(updateKeyboardShift, 260);
+    }
+  });
+
+  document.addEventListener("focusout", function() {
+    setTimeout(function() {
+      if (!document.activeElement || document.activeElement.tagName !== "INPUT") {
+        currentShift = 0;
+        document.body.style.transform = "translateY(0px)";
+      }
+    }, 120);
+  });
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
